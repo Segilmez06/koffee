@@ -20,14 +20,34 @@ if ! command -v kpackagetool6 >/dev/null 2>&1; then
     exit 1
 fi
 
+IS_UPDATE=false
+
 install_target() {
     local source_path="$1"
     if kpackagetool6 -t Plasma/Applet -s "$PLASMOID_ID" >/dev/null 2>&1; then
+        IS_UPDATE=true
         info "Upgrading existing installation of $PLASMOID_ID..."
         kpackagetool6 -t Plasma/Applet -u "$source_path"
     else
         info "Installing $PLASMOID_ID..."
         kpackagetool6 -t Plasma/Applet -i "$source_path"
+    fi
+}
+
+restart_plasmashell() {
+    info "Restarting plasmashell to load updated applet..."
+    if command -v systemctl >/dev/null 2>&1 && systemctl --user is-active --quiet plasma-plasmashell.service; then
+        systemctl --user restart plasma-plasmashell.service
+        ok "plasmashell restarted via systemd."
+    elif command -v kquitapp6 >/dev/null 2>&1 && command -v kstart >/dev/null 2>&1; then
+        kquitapp6 plasmashell >/dev/null 2>&1 || true
+        kstart plasmashell >/dev/null 2>&1 &
+        ok "plasmashell restarted."
+    elif command -v plasmashell >/dev/null 2>&1 && pgrep -x plasmashell >/dev/null 2>&1; then
+        nohup plasmashell --replace >/dev/null 2>&1 &
+        ok "plasmashell restarted."
+    else
+        info "Could not detect a running plasmashell instance; restart it manually if needed."
     fi
 }
 
@@ -67,6 +87,11 @@ else
     fi
 fi
 
-ok "Koffee ($PLASMOID_ID) installed successfully."
-info "Enable it in System Tray Settings -> Entries -> Koffee (set to 'Shown when relevant')."
-info "If it does not appear immediately, restart plasmashell or log out and back in."
+if [[ "$IS_UPDATE" == true ]]; then
+    ok "Koffee ($PLASMOID_ID) updated successfully."
+    restart_plasmashell
+else
+    ok "Koffee ($PLASMOID_ID) installed successfully."
+    info "Enable it in System Tray Settings -> Entries -> Koffee (set to 'Shown when relevant')."
+    info "If it does not appear immediately, restart plasmashell or log out and back in."
+fi
