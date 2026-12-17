@@ -1,0 +1,22 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Sarp Eğilmez"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "One-click keep-awake toggle that stays hidden until needed",
+        "EnabledByDefault": true,
+        "Icon": "system-suspend-inhibited",
+        "Id": "net.sarpegilmez.koffee",
+        "License": "GPL-3.0-or-later",
+        "Name": "Koffee",
+        "Version": "0.1.0",
+        "Website": "https://github.com/Segilmez06/koffee"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-NotificationArea": "true",
+    "X-Plasma-NotificationAreaCategory": "SystemServices"
+}

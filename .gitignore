@@ -1,0 +1,6 @@
+dist/
+*.plasmoid
+.agents/worktrees/
+.claude/worktrees/
+*.log
+.DS_Store

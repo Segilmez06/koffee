@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
+      - '*.md'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
+      - '*.md'
+
+jobs:
+  validate-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate metadata.json
+        run: |
+          python3 - <<'PYEOF'
+          import json
+
+          with open("package/metadata.json", "r", encoding="utf-8") as fh:
+              data = json.load(fh)
+
+          assert data["KPackageStructure"] == "Plasma/Applet", "Invalid KPackageStructure"
+          plugin = data["KPlugin"]
+          assert plugin["Id"] == "net.sarpegilmez.koffee", "Invalid plugin Id"
+          assert plugin["Name"] == "Koffee", "Invalid plugin Name"
+          assert data["X-Plasma-API-Minimum-Version"] == "6.0", "Invalid API version"
+          assert data["X-Plasma-NotificationArea"] == "true", "NotificationArea must be true"
+          print(f"metadata.json valid (version {plugin['Version']})")
+          PYEOF
+
+      - name: Lint shell scripts
+        run: shellcheck scripts/*.sh
+
+      - name: Build .plasmoid package
+        run: |
+          chmod +x scripts/package.sh
+          ./scripts/package.sh
+
+      - name: Verify .plasmoid contents
+        run: |
+          python3 - <<'PYEOF'
+          import zipfile
+
+          with zipfile.ZipFile("dist/net.sarpegilmez.koffee.plasmoid", "r") as zf:
+              names = set(zf.namelist())
+              required = {
+                  "metadata.json",
+                  "contents/ui/main.qml",
+                  "contents/icons/koffee-idle.svg",
+                  "contents/icons/koffee-active.svg",
+                  "contents/icons/koffee-app.svg",
+              }
+              missing = required - names
+              assert not missing, f"Missing files in plasmoid: {missing}"
+              print("Archive contents verified:", sorted(names))
+          PYEOF
+
+      - name: Upload .plasmoid artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: net.sarpegilmez.koffee.plasmoid
+          path: dist/net.sarpegilmez.koffee.plasmoid
