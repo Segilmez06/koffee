@@ -11,7 +11,9 @@ Minimal KDE Plasma 6 System Tray applet for one-click manual keep-awake toggling
 ## Module Map
 
 - `package/metadata.json` - Plasma 6 applet metadata (`X-Plasma-NotificationArea: true`, `X-Plasma-API-Minimum-Version: 6.0`).
-- `package/contents/ui/main.qml` - Complete QML applet (`PlasmoidItem`, `InhibitionControl`, no-popup `fullRepresentation`, `Plasmoid.status` binding).
+- `package/contents/config/main.xml` - Persistent applet config (`mode`: `screen` | `sleep` | `both`, default `screen`).
+- `package/contents/ui/main.qml` - Complete QML applet (`PlasmoidItem`, `InhibitionControl`, 3-mode right-click `Plasmoid.contextualActions`, decoupled behavior filtering, no-popup `fullRepresentation`, `Plasmoid.status` binding).
+- `package/contents/scripts/inhibit-helper.py` - Lightweight D-Bus inhibition holder for decoupled `screen` (`ScreenSaver` + `PolicyAgent` bit `4`) and `sleep` (`PowerManagement.Inhibit` + `PolicyAgent` bit `1`) manual holds.
 - `package/contents/icons/` - Symbolic 22x22 SVG icons (`koffee-idle.svg`, `koffee-active.svg`, `koffee-app.svg`).
 - `scripts/package.sh` - Builds `dist/net.sarpegilmez.koffee.plasmoid`.
 - `scripts/install.sh` - Local or one-line remote install/upgrade via `kpackagetool6`.
@@ -39,3 +41,4 @@ Minimal KDE Plasma 6 System Tray applet for one-click manual keep-awake toggling
 ## Progress Log
 
 - **2026-12-17:** Initial implementation of Koffee v0.1.0 (`net.sarpegilmez.koffee`) with `InhibitionControl` backend, symbolic SVG icons, packaging/install scripts, CI/CD workflows, documentation, QML/package verification, and private GitHub repo setup.
+- **2026-12-17:** Decoupled screen-off (`idle`) and sleep (`sleep`) inhibitions with a 3-mode exclusive right-click context menu (`Keep Screen On`, `Inhibit Sleep`, `Inhibit Sleep and Keep Screen On`), persistent KConfig (`contents/config/main.xml`), behavior-filtered app detection, and `contents/scripts/inhibit-helper.py` for decoupled manual holds.

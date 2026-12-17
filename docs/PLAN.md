@@ -8,8 +8,11 @@ Koffee (`net.sarpegilmez.koffee`) is a pure QML KDE Plasma 6 applet that exposes
 
 - **Package Root:** `package/` (directly installable via `kpackagetool6 -t Plasma/Applet -i package` and zippable into `net.sarpegilmez.koffee.plasmoid`).
 - **Backend Binding:** `org.kde.plasma.private.batterymonitor` (`InhibitionControl`), provided by `powerdevil`.
-  - Reads `isManuallyInhibited`, `hasInhibition`, `requestedInhibitions`, and `isManuallyInhibitedError`.
-  - Invokes `inhibit(reason)` and `uninhibit()` directly on `InhibitionControl` so state synchronizes natively with Plasma's Power and Battery applet.
+  - Reads `isManuallyInhibited`, `requestedInhibitions` (filtering each item's `behaviors` list for `"idle"` vs `"sleep"`), and `isManuallyInhibitedError`.
+  - **Three Decoupled Modes** (persisted via `package/contents/config/main.xml` and selectable from `Plasmoid.contextualActions` with an exclusive `PlasmaCore.ActionGroup`):
+    - `screen` ("Keep Screen On", default): watches `"idle"` app inhibitions; manual toggle runs `contents/scripts/inhibit-helper.py` to hold `org.freedesktop.ScreenSaver.Inhibit` + `PolicyAgent.AddInhibition(4)`.
+    - `sleep` ("Inhibit Sleep"): watches `"sleep"` app inhibitions; manual toggle runs `contents/scripts/inhibit-helper.py` to hold `org.freedesktop.PowerManagement.Inhibit.Inhibit` + `PolicyAgent.AddInhibition(1)`.
+    - `both` ("Inhibit Sleep and Keep Screen On"): watches both `"idle"` and `"sleep"`; manual toggle invokes `InhibitionControl.inhibit()` / `uninhibit()` natively.
 - **No-Popup Representation:**
   - Sets `preferredRepresentation: fullRepresentation` so Plasma's `org.kde.plasma.systemtray` skips popup expansion (`if (applet && applet.preferredRepresentation == applet.fullRepresentation) return;`).
   - Routes `MouseArea.onClicked`, keyboard activation (`Space`/`Return`/`Enter`), System Tray overflow label clicks, and Plasma global shortcuts through `Plasmoid.activated()`.

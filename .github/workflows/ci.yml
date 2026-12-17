@@ -55,7 +55,9 @@ jobs:
               names = set(zf.namelist())
               required = {
                   "metadata.json",
+                  "contents/config/main.xml",
                   "contents/ui/main.qml",
+                  "contents/scripts/inhibit-helper.py",
                   "contents/icons/koffee-idle.svg",
                   "contents/icons/koffee-active.svg",
                   "contents/icons/koffee-app.svg",

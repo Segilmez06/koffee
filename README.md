@@ -4,26 +4,38 @@ A minimal, one-click keep-awake applet for KDE Plasma 6 (`net.sarpegilmez.koffee
 
 Koffee removes the extra clicks required by the Power and Battery popup. It has no popup window: clicking the icon toggles manual sleep and screen-lock inhibition directly through Plasma's native `powerdevil` backend.
 
+## Modes (Right-Click Menu)
+
+Right-click the Koffee icon to switch between three decoupled modes (persisted across sessions):
+
+| Mode | App Blocks Watched (Panel Relevance) | Manual Click Toggle |
+| :--- | :--- | :--- |
+| **Keep Screen On** *(default)* | Screen-off / idle blocks (`idle`) only | Prevents screen dimming, blanking, and locking (`org.freedesktop.ScreenSaver` + `ChangeScreenSettings`) |
+| **Inhibit Sleep** | Sleep / suspend blocks (`sleep`) only | Prevents system sleep (`org.freedesktop.PowerManagement.Inhibit` + `InterruptSession`) |
+| **Inhibit Sleep and Keep Screen On** | Both screen-off (`idle`) and sleep (`sleep`) blocks | Prevents both via Plasma's native `InhibitionControl` (synced with Power and Battery) |
+
+Switching modes while manual inhibition is active transfers the active hold to the newly selected mode automatically.
+
 ## How It Works
 
 Koffee integrates with the KDE Plasma System Tray using the **Shown when relevant** (`PassiveStatus` / `ActiveStatus`) visibility model:
 
 | System State | Icon State | System Tray Position | Click Action |
 | :--- | :--- | :--- | :--- |
-| Normal (no blocks) | Outline cup | Hidden in overflow menu | Enables manual keep-awake and moves icon to the panel |
-| App blocking sleep | Outline cup with steam | Visible on panel | Enables manual keep-awake (stays on panel) |
-| Manual keep-awake active | Filled accent cup with steam | Visible on panel | Disables manual keep-awake and returns to overflow menu |
-| Both manual and app blocks active | Filled accent cup with steam | Visible on panel | Toggles manual keep-awake on or off (stays on panel while app block persists) |
+| Normal (no matching blocks) | Outline cup | Hidden in overflow menu | Enables manual block for the active mode and moves icon to the panel |
+| App blocking (matching active mode) | Outline cup with steam | Visible on panel | Enables manual block (stays on panel) |
+| Manual block active | Filled accent cup with steam | Visible on panel | Disables manual block and returns to overflow menu |
+| Both manual and app blocks active | Filled accent cup with steam | Visible on panel | Toggles manual block on or off (stays on panel while app block persists) |
 
-- Hover over the icon to see the current status and any applications currently blocking sleep.
-- Application-requested sleep blocks remain managed by the official KDE **Power and Battery** applet.
-- Because Koffee uses `org.kde.plasma.private.batterymonitor` (`InhibitionControl`), its manual keep-awake state stays in sync with Plasma's built-in Power and Battery toggle.
+- Hover over the icon to see the active mode, manual status, and any matching applications currently blocking power saving.
+- Application-requested blocks remain managed by the official KDE **Power and Battery** applet.
 - You can also assign a global keyboard shortcut to Koffee in Plasma's widget settings.
 
 ## Requirements
 
 - KDE Plasma 6 (`plasmashell >= 6.0`, `kpackagetool6`)
 - `powerdevil` (provides `org.kde.plasma.private.batterymonitor`)
+- `python3` with `dbus-python` or `PyGObject` (`gi.repository.Gio`) for decoupled `Keep Screen On` / `Inhibit Sleep` holds
 
 ## Installation
 

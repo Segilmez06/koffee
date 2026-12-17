@@ -1,5 +1,7 @@
 dist/
 *.plasmoid
+__pycache__/
+*.pyc
 .agents/worktrees/
 .claude/worktrees/
 *.log
