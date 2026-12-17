@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v0.1.0)'
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -15,6 +21,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Validate metadata.json
+        run: |
+          python3 - <<'PYEOF'
+          import json
+
+          with open("package/metadata.json", "r", encoding="utf-8") as fh:
+              data = json.load(fh)
+
+          assert data["KPackageStructure"] == "Plasma/Applet"
+          assert data["KPlugin"]["Id"] == "net.sarpegilmez.koffee"
+          print(f"Building Koffee v{data['KPlugin']['Version']}")
+          PYEOF
+
       - name: Build .plasmoid package
         run: |
           chmod +x scripts/package.sh
@@ -24,6 +43,7 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
           generate_release_notes: true
           files: |
             dist/net.sarpegilmez.koffee.plasmoid

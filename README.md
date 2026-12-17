@@ -2,105 +2,50 @@
 
 A minimal, one-click keep-awake applet for KDE Plasma 6 (`net.sarpegilmez.koffee`).
 
-Koffee removes the extra clicks required by the Power and Battery popup. It has no popup window: clicking the icon toggles manual sleep and screen-lock inhibition directly through Plasma's native `powerdevil` backend.
+No popup window: click the tray icon to toggle keep-awake, and let it stay hidden in the System Tray overflow menu whenever nothing is blocking sleep or screen-off.
 
-## Modes (Right-Click Menu)
+![Koffee tray states](docs/assets/states.png)
 
-Right-click the Koffee icon to switch between three decoupled modes (persisted across sessions):
+## Install
 
-| Mode | App Blocks Watched (Panel Relevance) | Manual Click Toggle |
-| :--- | :--- | :--- |
-| **Keep Screen On** *(default)* | Screen-off / idle blocks (`idle`) only | Prevents screen dimming, blanking, and locking (`org.freedesktop.ScreenSaver` + `ChangeScreenSettings`) |
-| **Inhibit Sleep** | Sleep / suspend blocks (`sleep`) only | Prevents system sleep (`org.freedesktop.PowerManagement.Inhibit` + `InterruptSession`) |
-| **Inhibit Sleep and Keep Screen On** | Both screen-off (`idle`) and sleep (`sleep`) blocks | Prevents both via Plasma's native `InhibitionControl` (synced with Power and Battery) |
-
-Switching modes while manual inhibition is active transfers the active hold to the newly selected mode automatically.
-
-## How It Works
-
-Koffee integrates with the KDE Plasma System Tray using the **Shown when relevant** (`PassiveStatus` / `ActiveStatus`) visibility model:
-
-| System State | Icon State | System Tray Position | Click Action |
-| :--- | :--- | :--- | :--- |
-| Normal (no matching blocks) | Outline cup | Hidden in overflow menu | Enables manual block for the active mode and moves icon to the panel |
-| App blocking (matching active mode) | Outline cup with steam | Visible on panel | Enables manual block (stays on panel) |
-| Manual block active | Filled accent cup with steam | Visible on panel | Disables manual block and returns to overflow menu |
-| Both manual and app blocks active | Filled accent cup with steam | Visible on panel | Toggles manual block on or off (stays on panel while app block persists) |
-
-- Hover over the icon to see the active mode, manual status, and any matching applications currently blocking power saving.
-- Application-requested blocks remain managed by the official KDE **Power and Battery** applet.
-- You can also assign a global keyboard shortcut to Koffee in Plasma's widget settings.
-
-## Requirements
-
-- KDE Plasma 6 (`plasmashell >= 6.0`, `kpackagetool6`)
-- `powerdevil` (provides `org.kde.plasma.private.batterymonitor`)
-- `python3` with `dbus-python` or `PyGObject` (`gi.repository.Gio`) for decoupled `Keep Screen On` / `Inhibit Sleep` holds
-
-## Installation
-
-### Option 1: One-Line Install Command
-
-Run this command in your terminal (works in `bash` and `fish`):
+### One-line install / update
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Segilmez06/koffee/main/scripts/install.sh | bash
 ```
 
-> **Note:** While the repository is private, use Option 2 or Option 3. Once the repository is public and a release is published, the one-line command downloads the latest `.plasmoid` package automatically.
+On updates, the script restarts `plasmashell` automatically.
 
-### Option 2: Import the `.plasmoid` File Directly
+### Direct `.plasmoid` download
 
-1. Download `net.sarpegilmez.koffee.plasmoid` from the [Releases](https://github.com/Segilmez06/koffee/releases) page (or build it locally with `./scripts/package.sh`).
-2. Install it via KDE Plasma's GUI or from the terminal:
-   - **GUI:** Right-click the desktop or panel -> **Enter Edit Mode** -> **Add or Manage Widgets** -> **Get New...** -> **Install Widget From Local File...** -> select `net.sarpegilmez.koffee.plasmoid`.
-   - **CLI:**
-     ```sh
-     kpackagetool6 -t Plasma/Applet -i net.sarpegilmez.koffee.plasmoid
-     ```
+Download [`net.sarpegilmez.koffee.plasmoid`](https://github.com/Segilmez06/koffee/releases/latest/download/net.sarpegilmez.koffee.plasmoid) from the [latest release](https://github.com/Segilmez06/koffee/releases/latest), then install it via:
 
-### Option 3: Install From Source
+- **KDE Plasma GUI:** Right-click panel -> **Enter Edit Mode** -> **Add or Manage Widgets** -> **Get New...** -> **Install Widget From Local File...**
+- **Terminal:**
+  ```sh
+  kpackagetool6 -t Plasma/Applet -i net.sarpegilmez.koffee.plasmoid
+  ```
 
-```sh
-git clone https://github.com/Segilmez06/koffee.git
-cd koffee
-./scripts/install.sh
-```
+## Usage
 
-## Enabling in the System Tray
+- **Left-click:** Toggles manual keep-awake (no popup).
+- **Auto-visibility:** Stays hidden in the System Tray overflow menu when idle; moves to the panel automatically when manual keep-awake or a matching app inhibition is active.
+- **Right-click:** Switch between three decoupled modes (persisted across sessions):
+  - **Keep Screen On** *(default)*
+  - **Inhibit Sleep**
+  - **Inhibit Sleep and Keep Screen On**
 
-After installation:
+<p align="center">
+  <img src="docs/assets/context-menu.png" alt="Koffee right-click mode selector" width="460">
+</p>
 
-1. Right-click the **System Tray** arrow -> **Configure System Tray...**
-2. Open the **Entries** tab and locate **Koffee**.
-3. Set its visibility to **Shown when relevant** (default).
+App-requested inhibitions stay managed by KDE's built-in **Power and Battery** applet.
 
-If Koffee does not appear in the entries list right away, restart Plasma Shell or log out and back in:
+## Documentation
 
-```sh
-systemctl --user restart plasma-plasmashell.service
-```
-
-## Building the `.plasmoid` Archive
-
-To package `net.sarpegilmez.koffee.plasmoid` into `dist/`:
-
-```sh
-./scripts/package.sh
-```
-
-## Uninstalling
-
-```sh
-./scripts/uninstall.sh
-```
-
-Or directly via `kpackagetool6`:
-
-```sh
-kpackagetool6 -t Plasma/Applet -r net.sarpegilmez.koffee
-```
+- [How It Works & Modes](docs/HOW_IT_WORKS.md) - State matrix, decoupled `idle` vs `sleep` behavior, requirements, and System Tray setup
+- [Development, Building & Uninstalling](docs/DEVELOPMENT.md) - Install from source, package `.plasmoid`, lint, and uninstall
 
 ## License
 
-Licensed under the [GPL-3.0-or-later](LICENSE) license.
+[GPL-3.0-or-later](LICENSE)
