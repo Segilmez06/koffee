@@ -6,7 +6,7 @@ Minimal KDE Plasma 6 System Tray applet for one-click manual keep-awake toggling
 
 - **Plugin ID:** `net.sarpegilmez.koffee`
 - **Repository:** `https://github.com/Segilmez06/koffee`
-- **Docs & Roadmap:** [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md), [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), [docs/PLAN.md](docs/PLAN.md), [docs/TODO.md](docs/TODO.md)
+- **Docs & Roadmap:** [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md), [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), [docs/PLAN.md](docs/PLAN.md), [docs/TODO.md](docs/TODO.md), [docs/PROGRESS.md](docs/PROGRESS.md)
 
 ## Module Map
 
@@ -40,6 +40,4 @@ Minimal KDE Plasma 6 System Tray applet for one-click manual keep-awake toggling
 
 ## Progress Log
 
-- **2026-12-17:** Initial implementation of Koffee v0.1.0 (`net.sarpegilmez.koffee`) with `InhibitionControl` backend, symbolic SVG icons, packaging/install scripts, CI/CD workflows, documentation, QML/package verification, and private GitHub repo setup.
-- **2026-12-17:** Decoupled screen-off (`idle`) and sleep (`sleep`) inhibitions with a 3-mode exclusive right-click context menu (`Keep Screen On`, `Inhibit Sleep`, `Inhibit Sleep and Keep Screen On`), persistent KConfig (`contents/config/main.xml`), behavior-filtered app detection, and `contents/scripts/inhibit-helper.py` for decoupled manual holds.
-- **2026-12-17:** Added automatic `plasmashell` restart on update in `scripts/install.sh`, added KDE `ColorScheme-Text` styling to SVG icons, rendered Breeze Dark screenshots in `docs/assets/`, streamlined `README.md` with install-first layout, moved advanced documentation to `docs/HOW_IT_WORKS.md` and `docs/DEVELOPMENT.md`, and published `v0.1.0` via GitHub Actions.
+Tracked in [docs/PROGRESS.md](docs/PROGRESS.md).
