@@ -41,6 +41,12 @@ Download [`net.sarpegilmez.koffee.plasmoid`](https://github.com/Segilmez06/koffe
 
 App-requested inhibitions stay managed by KDE's built-in **Power and Battery** applet.
 
+## Uninstall
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Segilmez06/koffee/main/scripts/uninstall.sh | bash
+```
+
 ## Documentation
 
 - [How It Works & Modes](docs/HOW_IT_WORKS.md) - State matrix, decoupled `idle` vs `sleep` behavior, requirements, and System Tray setup
