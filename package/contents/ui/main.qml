@@ -145,6 +145,31 @@ PlasmoidItem {
         return i18n("Koffee");
     }
 
+    function formatAppName(entry) {
+        const pretty = (entry && entry.prettyName) ? String(entry.prettyName).trim() : "";
+        if (pretty.length > 0 && pretty.indexOf("/") === -1) {
+            return pretty;
+        }
+        const raw = pretty.length > 0 ? pretty : ((entry && entry.appName) ? String(entry.appName).trim() : "");
+        if (raw.length === 0) {
+            return i18n("Unknown application");
+        }
+        if (raw.indexOf("/") === -1) {
+            return raw;
+        }
+        const segments = raw.split("/").filter(s => s.length > 0);
+        if (segments.length === 0) {
+            return raw;
+        }
+        let base = segments[segments.length - 1];
+        base = base.replace(/\.(appimage|bin|sh|py)$/i, "").replace(/-bin$/i, "");
+        const words = base.split(/[-_]+/).filter(w => w.length > 0);
+        if (words.length === 0) {
+            return base.length > 0 ? base : raw;
+        }
+        return words.map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+    }
+
     toolTipSubText: {
         if (inhibitionControl.isManuallyInhibitedError) {
             return i18n("Failed to update keep-awake state.");
@@ -155,7 +180,7 @@ PlasmoidItem {
             const seen = {};
             for (let i = 0; i < activeAppInhibitions.length; ++i) {
                 const entry = activeAppInhibitions[i];
-                const name = entry.prettyName || entry.appName || i18n("Unknown application");
+                const name = formatAppName(entry);
                 const line = (entry.reason && entry.reason.length > 0)
                     ? i18n("%1 (%2)", name, entry.reason)
                     : name;
