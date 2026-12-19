@@ -136,54 +136,42 @@ PlasmoidItem {
     }
 
     toolTipMainText: {
-        if (manuallyInhibited && hasAppInhibition) {
-            return i18n("%1 Active (Manual + Apps)", modeLabel);
-        }
         if (manuallyInhibited) {
-            return i18n("%1 Active", modeLabel);
+            return i18n("%1 (Manual)", modeLabel);
         }
         if (hasAppInhibition) {
-            if (mode === "screen") {
-                return i18n("Screen Off Blocked by Application");
-            }
-            if (mode === "sleep") {
-                return i18n("Sleep Blocked by Application");
-            }
-            return i18n("Power Saving Blocked by Application");
+            return modeLabel;
         }
         return i18n("Koffee");
     }
 
     toolTipSubText: {
-        const lines = [];
-        lines.push(i18n("Mode: %1", modeLabel));
-
-        if (manuallyInhibited) {
-            lines.push(i18n("Manual block is enabled. Click to turn off."));
-        } else {
-            lines.push(i18n("Click to enable manual block. Right-click to change mode."));
+        if (inhibitionControl.isManuallyInhibitedError) {
+            return i18n("Failed to update keep-awake state.");
         }
 
         if (activeAppInhibitions.length > 0) {
-            const appNames = [];
+            const lines = [];
+            const seen = {};
             for (let i = 0; i < activeAppInhibitions.length; ++i) {
                 const entry = activeAppInhibitions[i];
                 const name = entry.prettyName || entry.appName || i18n("Unknown application");
-                if (entry.reason && entry.reason.length > 0) {
-                    appNames.push(i18n("%1 (%2)", name, entry.reason));
-                } else {
-                    appNames.push(name);
+                const line = (entry.reason && entry.reason.length > 0)
+                    ? i18n("%1 (%2)", name, entry.reason)
+                    : name;
+                if (!seen[line]) {
+                    seen[line] = true;
+                    lines.push(line);
                 }
             }
-            lines.push(i18n("Blocked by: %1", appNames.join(", ")));
-            lines.push(i18n("Manage app blocks in Power and Battery."));
+            return lines.join("\n");
         }
 
-        if (inhibitionControl.isManuallyInhibitedError) {
-            lines.push(i18n("Failed to update keep-awake state."));
+        if (manuallyInhibited) {
+            return i18n("Click to turn off");
         }
 
-        return lines.join("\n");
+        return modeLabel;
     }
 
     function enableManualInhibitionForMode(targetMode) {
